@@ -39,8 +39,8 @@ Para compilar e executar o código fonte na sua máquina:
 
 1. **Clone o repositório:**
    ```bash
-   git clone https://github.com/meijai/pratyc_4.git
-   cd pratyc_4/DinoJumpComunitario
+   git clone https://github.com/meijai/faculdade.git
+   cd faculdade/04_pratyc_4/DinoJumpComunitario
    ```
 
 2. **Restaure as dependências do projeto:**
@@ -57,7 +57,7 @@ Para compilar e executar o código fonte na sua máquina:
 
 ### Opção 2: Pelo Visual Studio
 
-1. Abra a pasta do projeto ou o arquivo `DinoJumpComunitario.csproj` no Visual Studio.
+1. Abra a pasta `04_pratyc_4/DinoJumpComunitario` ou o arquivo `DinoJumpComunitario.csproj` no Visual Studio.
 2. Aguarde a restauração dos pacotes NuGet (OpenCvSharp4).
 3. Pressione `F5` ou clique no botão verde **Iniciar (DinoJumpComunitario)**.
 
@@ -66,31 +66,34 @@ Para compilar e executar o código fonte na sua máquina:
 ## 🎮 Tutorial de Uso e Como Jogar
 
 1. **Seleção de Câmera:**
-   - Ao iniciar, pressione a tecla "D" que abrirá uma janela para escolha do dispositivo de captura de vídeo:
-     - **Câmera Wi-Fi (Celular):** Insira a URL do stream (ex: `http://192.168.1.100:4747/video`).
-   - Se preferir testar sem câmera, você pode fechar a janela de seleção e jogar diretamente pelo teclado.
+   - Ao iniciar, pressione a tecla **`D`** (ou clique no painel da câmera no canto superior direito) para abrir a janela de configuração do **DroidCam (Wi-Fi)**:
+     - **Câmera Wi-Fi (Celular):** Informe o **WiFi IP** e a **Porta** (padrão `4747`) exibidos no app e clique em **Conectar e Jogar**.
+   - Se preferir testar sem câmera, basta jogar diretamente pelo teclado.
 
 2. **Iniciando a Partida:**
-   - Na tela inicial, pressione **ESPAÇO**, **ENTER** ou dê um pulo na frente da câmera para iniciar a corrida.
+   - Na tela inicial, pressione **ESPAÇO**, **Seta para Cima** (`↑`) ou dê um pulo na frente da câmera para iniciar a corrida.
 
 3. **Controles durante o Jogo:**
    - **Pulo Físico:** Pule ou levante os braços na frente da câmera.
    - **Teclado:** Barra de **Espaço** ou **Seta para Cima** (`↑`).
-   - **Pausa / Retomar:** Tecla **P** ou botão na interface.
-   - **Reiniciar após Game Over:** Pressione **Espaço** ou pule novamente.
+   - **Reiniciar:** Tecla **`R`** a qualquer momento (ou **Espaço** / pulo após Game Over).
+   - **Configurar Câmera (Wi-Fi):** Tecla **`D`** ou clique no painel da câmera.
+   - **Ajustar Sensibilidade:** Teclas **`+`** e **`-`** (ou controle deslizante na janela de configuração).
+   - **Ocultar / Exibir Câmera:** Tecla **`V`**.
+   - **Tela Cheia:** Tecla **`F11`**.
 
-4. **Painel de Calibração (Webcam):**
-   - Na lateral da tela, você pode visualizar o feed da câmera e o retângulo delimitador (ROI).
-   - Ajuste o controle de **Sensibilidade** caso o ambiente tenha pouca luz ou excesso de movimento ao fundo.
+4. **Painel de Calibração (Câmera):**
+   - No canto superior direito da tela, você visualiza o feed da câmera, a zona de detecção (ROI) e a barra de nível de movimento em tempo real.
+   - Ajuste a **Sensibilidade** com **`+`** / **`-`** caso o ambiente tenha pouca luz ou excesso de movimento ao fundo.
 
 ---
 
 ## 📱 Conexão da Câmera (Webcam ou Celular)
 
-1. Instale um aplicativo gratuito de câmera IP no celular, como **DroidCam** ou **IP Webcam** (disponíveis na Google Play Store e Apple App Store).
+1. Instale um aplicativo gratuito de câmera IP no celular, como **DroidCam** (disponível na Google Play Store e Apple App Store).
 2. Conecte o celular e o computador na **mesma rede Wi-Fi**.
-3. Abra o app no celular e anote o endereço exibido (exemplo: `http://192.168.0.15:4747/video`).
-4. Digite esse endereço na tela de inicialização do Dino Jump.
+3. Abra o app no celular e anote o **WiFi IP** e a **Porta** exibidos (exemplo: IP `192.168.0.15`, Porta `4747`).
+4. No Dino Jump, pressione **`D`**, preencha o IP e a Porta, clique em **Testar IP** (opcional) e depois em **Conectar e Jogar**.
 
 ---
 
@@ -105,17 +108,18 @@ Para compilar e executar o código fonte na sua máquina:
 ## 📁 Estrutura do Repositório
 
 ```text
-pratyc_4/
+faculdade/04_pratyc_4/
 ├── DinoJumpComunitario/            # Código-fonte da aplicação C#
 │   ├── DinoJumpComunitario.csproj  # Configuração do projeto e dependências NuGet
 │   ├── Program.cs                  # Ponto de entrada e tratamento global de erros
 │   ├── Form1.cs                    # Lógica do jogo, física, renderização e OpenCV
 │   ├── Form1.Designer.cs           # Componentes da interface Windows Forms
-│   └── CameraSelectionForm.cs      # Diálogo para seleção de webcam/stream IP
+│   └── CameraSelectionForm.cs      # Diálogo para configuração do DroidCam (Wi-Fi)
 ├── Documentos/                     # Documentação acadêmica do projeto
 │   ├── planejamento_projeto.docx   # Planejamento das etapas
 │   ├── relatorio_pratic_iv.docx    # Relatório acadêmico da Prática IV
 │   └── roteiro_do_projeto_...md    # Roteiro detalhado da ação comunitária
+├── apresentacao.html               # Apresentação interativa do projeto (HTML)
 └── README.md                       # Tutorial de uso e instruções de instalação
 ```
 

@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dino Jump Interativo — Apresentação do Projeto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8f4;
+      --surface: #ffffff;
+      --surface-soft: #eef4eb;
+      --ink: #1e2421;
+      --ink-muted: #526058;
+      --primary: #2e7d32;
+      --primary-dark: #1b5e20;
+      --primary-light: #e4f3e5;
+      --accent: #f59e0b;
+      --accent-soft: #fef3c7;
+      --dino: #374151;
+      --border: #dce6da;
+      --shadow-sm: 0 4px 16px rgba(27, 94, 32, 0.06);
+      --shadow-md: 0 14px 36px rgba(27, 94, 32, 0.10);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #e9efe7;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Container principal da apresentação */
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 20px 68px;
+    }
+
+    /* Cada slide (formato 16:9 fluido) */
+    .slide {
+      position: absolute;
+      width: min(1240px, calc(100vw - 40px));
+      height: min(710px, calc(100vh - 82px));
+      background: var(--bg);
+      border-radius: 24px;
+      border: 1px solid rgba(46, 125, 50, 0.14);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(16px, 2.2vh, 30px) clamp(22px, 3vw, 44px);
+      opacity: 0;
+      transform: translateX(40px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    .slide.prev {
+      opacity: 0;
+      transform: translateX(-40px) scale(0.985);
+      z-index: 1;
+    }
+
+    /* Detalhes decorativos sutis no fundo dos slides */
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: -120px;
+      right: -120px;
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, rgba(76, 175, 80, 0.12) 0%, rgba(76, 175, 80, 0) 70%);
+      pointer-events: none;
+    }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      bottom: -100px;
+      left: -80px;
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.09) 0%, rgba(245, 158, 11, 0) 70%);
+      pointer-events: none;
+    }
+
+    /* Cabeçalho padrão dos slides de conteúdo */
+    .slide-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: clamp(10px, 1.5vh, 18px);
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .eyebrow .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    h1, h2, h3 {
+      font-family: 'Space Grotesk', 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+    }
+
+    .slide-title {
+      font-size: clamp(21px, 2.3vw, 32px);
+      color: var(--ink);
+    }
+
+    .slide-subtitle {
+      font-size: clamp(12.5px, 1.05vw, 14.5px);
+      color: var(--ink-muted);
+      max-width: 780px;
+      line-height: 1.4;
+      margin-top: 4px;
+    }
+
+    .page-tag {
+      font-family: 'Space Grotesk', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* =========================================
+       SLIDE 1: CAPA
+       ========================================= */
+    .slide-cover {
+      background: linear-gradient(135deg, #f8faf6 0%, #edf6eb 55%, #fef9ec 100%);
+      justify-content: space-between;
+    }
+
+    .cover-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cover-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cover-pill span.badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+    }
+
+    .cover-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 0.92fr;
+      align-items: center;
+      gap: clamp(24px, 3.5vw, 48px);
+      position: relative;
+      z-index: 1;
+      margin: auto 0;
+    }
+
+    .cover-title {
+      font-size: clamp(38px, 4.8vw, 62px);
+      line-height: 1.04;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+
+    .cover-title .highlight {
+      color: var(--primary);
+      position: relative;
+      display: inline-block;
+    }
+
+    .cover-desc {
+      font-size: clamp(16px, 1.55vw, 20px);
+      color: var(--ink-muted);
+      line-height: 1.55;
+      margin-bottom: 26px;
+      max-width: 560px;
+    }
+
+    .cover-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .mini-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Ilustração da Capa */
+    .cover-art {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover-art-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-family: 'Space Grotesk', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .status-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .status-live::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.3); }
+    }
+
+    .cover-scene-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+      background: #f7f7f7;
+      border: 1px solid #e5e7eb;
+    }
+
+    .cover-dino-float {
+      animation: coverJump 2.6s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+
+    @keyframes coverJump {
+      0%, 100% { transform: translateY(0); }
+      45% { transform: translateY(-34px); }
+      60% { transform: translateY(-34px); }
+    }
+
+    .cover-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      position: relative;
+      z-index: 1;
+    }
+
+    .team-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .team-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .team-names {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .start-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .start-hint:hover {
+      background: #d3ecd5;
+      transform: translateX(3px);
+    }
+
+    /* =========================================
+       SLIDE 2: SOBRE O PROJETO
+       ========================================= */
+    .about-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: clamp(18px, 2.4vw, 32px);
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-story {
+      background: linear-gradient(155deg, #1b5e20 0%, #2e7d32 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: clamp(20px, 2.4vw, 30px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-story::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      bottom: -40px;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .hero-story h3 {
+      font-size: clamp(20px, 2vw, 25px);
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+
+    .hero-story p {
+      font-size: clamp(13.5px, 1.2vw, 15.5px);
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .community-box {
+      margin-top: 18px;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 15px 16px;
+      backdrop-filter: blur(4px);
+    }
+
+    .community-box .c-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fde68a;
+      margin-bottom: 5px;
+    }
+
+    .community-box p {
+      font-size: clamp(13px, 1.12vw, 14.5px);
+      line-height: 1.5;
+      color: #ffffff;
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .pillar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: clamp(11px, 1.4vh, 17px) clamp(14px, 1.5vw, 18px);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .pillar-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(46, 125, 50, 0.4);
+    }
+
+    .icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      flex-shrink: 0;
+    }
+
+    .icon-box.amber {
+      background: var(--accent-soft);
+      color: #b45309;
+    }
+
+    .pillar-card h3 {
+      font-size: clamp(15px, 1.3vw, 17.5px);
+      color: var(--ink);
+    }
+
+    .pillar-card p {
+      font-size: clamp(12px, 1vw, 13.5px);
+      color: var(--ink-muted);
+      line-height: 1.44;
+    }
+
+    /* =========================================
+       SLIDE 3: TECNOLOGIAS USADAS
+       ========================================= */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: clamp(10px, 1.4vh, 15px) clamp(12px, 1.6vw, 18px);
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tech-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: clamp(11px, 1.5vh, 17px) clamp(14px, 1.6vw, 20px);
+      display: flex;
+      gap: 13px;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+      min-height: 0;
+    }
+
+    .tech-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .tech-badge.warm {
+      background: var(--accent-soft);
+      color: #92400e;
+    }
+
+    .tech-card h3 {
+      font-size: clamp(15px, 1.28vw, 17.5px);
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .tech-card p {
+      font-size: clamp(12px, 0.98vw, 13.5px);
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    .tech-banner {
+      margin-top: clamp(10px, 1.4vh, 14px);
+      background: var(--surface-soft);
+      border: 1px dashed rgba(46, 125, 50, 0.35);
+      border-radius: 13px;
+      padding: 9px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+    }
+
+    .tech-banner-text {
+      font-size: clamp(12px, 1vw, 13.5px);
+      color: var(--ink);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tech-banner-text strong {
+      color: var(--primary-dark);
+    }
+
+    .tech-pill-row {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tech-pill {
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* =========================================
+       SLIDE 4: COMO FUNCIONA (PARA O PÚBLICO)
+       ========================================= */
+    .how-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: clamp(20px, 2.6vw, 34px);
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+      position: relative;
+      z-index: 1;
+    }
+
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .step-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: clamp(9px, 1.3vh, 13px) 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--primary);
+      color: #ffffff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .step-item h3 {
+      font-size: clamp(15px, 1.3vw, 17px);
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .step-item p {
+      font-size: clamp(12.5px, 1.08vw, 14px);
+      color: var(--ink-muted);
+      line-height: 1.46;
+    }
+
+    /* Painel interativo de demonstração no Slide 4 */
+    .demo-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-md);
+      gap: 12px;
+    }
+
+    .demo-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .demo-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .demo-caption {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .demo-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: #f7f7f7;
+      border: 2px solid #e2e8e0;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    /* Mini câmera no canto superior direito da simulação */
+    .demo-cam {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 158px;
+      background: #232725;
+      border-radius: 11px;
+      padding: 6px;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      z-index: 3;
+    }
+
+    .demo-cam-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9px;
+      font-weight: 700;
+      color: #86efac;
+      margin-bottom: 5px;
+      letter-spacing: 0.04em;
+    }
+
+    .demo-cam-feed {
+      position: relative;
+      height: 86px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #374151 0%, #1f2937 100%);
+      overflow: hidden;
+    }
+
+    .demo-roi {
+      position: absolute;
+      top: 6px;
+      left: 16px;
+      right: 16px;
+      height: 33px;
+      border: 2px solid #22c55e;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.10);
+      transition: all 0.15s ease;
+    }
+
+    .demo-stage.jumping .demo-roi {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.25);
+      color: #fecaca;
+    }
+
+    /* Bonequinho dentro da câmera */
+    .cam-person {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .demo-stage.jumping .cam-person {
+      transform: translateX(-50%) translateY(-16px);
+    }
+
+    .cam-arm-left {
+      transition: transform 0.25s ease;
+      transform-origin: 21px 26px;
+    }
+
+    .cam-arm-right {
+      transition: transform 0.25s ease;
+      transform-origin: 33px 26px;
+    }
+
+    .demo-stage.jumping .cam-arm-left {
+      transform: rotate(115deg);
+    }
+
+    .demo-stage.jumping .cam-arm-right {
+      transform: rotate(-115deg);
+    }
+
+    /* Placar da simulação */
+    .demo-hud {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      font-family: 'Space Grotesk', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4b5563;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    /* Pista, Dino e Cacto da simulação */
+    .demo-ground {
+      position: absolute;
+      bottom: 34px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #535353;
+    }
+
+    .demo-dino {
+      position: absolute;
+      bottom: 36px;
+      left: 52px;
+      width: 46px;
+      height: 52px;
+      transition: transform 0.34s cubic-bezier(0.25, 0.8, 0.35, 1);
+    }
+
+    .demo-stage.jumping .demo-dino {
+      transform: translateY(-76px);
+    }
+
+    .demo-cactus {
+      position: absolute;
+      bottom: 36px;
+      right: -36px;
+      animation: moveCactus 3.4s linear infinite;
+    }
+
+    @keyframes moveCactus {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-540px); }
+    }
+
+    .demo-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sim {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(46, 125, 50, 0.25);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-sim:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-sim:active {
+      transform: translateY(1px);
+    }
+
+    .demo-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+      flex: 1;
+      text-align: right;
+    }
+
+    /* =========================================
+       BARRA DE NAVEGAÇÃO INFERIOR
+       ========================================= */
+    .nav-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.09);
+    }
+
+    .nav-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s, border-color 0.18s;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+
+    .nav-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .nav-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    /* Responsividade para telas menores */
+    @media (max-width: 900px) {
+      html, body { overflow: auto; }
+      .deck { height: auto; min-height: 100vh; padding: 16px 14px 86px; }
+      .slide {
+        position: relative;
+        width: 100%;
+        height: auto;
+        min-height: 540px;
+        display: none;
+        transform: none;
+      }
+      .slide.active { display: flex; }
+      .cover-grid, .about-layout, .tech-grid, .how-layout, .pillars-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-tab span.tab-text { display: none; }
+      .demo-note { text-align: left; }
+    }
+
+    /* Modo de Impressão / Salvar como PDF (1 slide por página paisagem) */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 0;
+      }
+      html, body {
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        background: #ffffff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .nav-bar, .start-hint {
+        display: none !important;
+      }
+      .deck {
+        display: block;
+        padding: 0;
+        width: 100%;
+        height: auto;
+      }
+      .slide {
+        position: relative !important;
+        opacity: 1 !important;
+        transform: none !important;
+        pointer-events: auto !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        border-radius: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .demo-cactus {
+        animation: none;
+        right: 115px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="deck" aria-live="polite">
+
+    <!-- =====================================================
+         CAPA (SLIDE 0)
+         ===================================================== -->
+    <section class="slide slide-cover active" data-title="Capa">
+      <div class="cover-top">
+        <div class="cover-pill">
+          <span class="badge-dot"></span>
+          Projeto de Extensão Universitária • PRATIC IV
+        </div>
+        <span class="page-tag">Apresentação</span>
+      </div>
+
+      <div class="cover-grid">
+        <div>
+          <h1 class="cover-title">
+            Dino Jump<br />
+            <span class="highlight">Interativo</span>
+          </h1>
+          <p class="cover-desc">
+            Um jogo acessível controlado pelo <strong>movimento do seu próprio corpo</strong> — unindo tecnologia, inclusão e diversão para estimular a atividade física em qualquer idade.
+          </p>
+          <div class="cover-tags">
+            <span class="mini-chip">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="M5 12h14"/><path d="m12 10 0 12"/><path d="m8 22 4-6 4 6"/></svg>
+              Movimento Corporal
+            </span>
+            <span class="mini-chip">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              Câmera do Celular
+            </span>
+            <span class="mini-chip">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              100% Privado (LGPD)
+            </span>
+          </div>
+        </div>
+
+        <div class="cover-art" aria-label="Ilustração do jogo Dino Jump Interativo">
+          <div class="cover-art-header">
+            <span>SCORE: 00420 &nbsp;•&nbsp; HI: 01280</span>
+            <span class="status-live">CÂMERA ATIVA</span>
+          </div>
+          <svg class="cover-scene-svg" viewBox="0 0 420 230" xmlns="http://www.w3.org/2000/svg">
+            <!-- Nuvens -->
+            <g fill="#dcdcdc">
+              <ellipse cx="95" cy="52" rx="28" ry="9" />
+              <ellipse cx="86" cy="46" rx="14" ry="10" />
+              <ellipse cx="104" cy="48" rx="11" ry="8" />
+              <ellipse cx="265" cy="70" rx="24" ry="8" />
+              <ellipse cx="258" cy="65" rx="12" ry="9" />
+            </g>
+
+            <!-- Mini câmera no canto superior direito -->
+            <g transform="translate(298, 12)">
+              <rect width="108" height="72" rx="8" fill="#262a28" />
+              <circle cx="10" cy="10" r="3" fill="#4ade80" />
+              <text x="17" y="13" font-family="Segoe UI, sans-serif" font-size="7" font-weight="700" fill="#bbf7d0">CELULAR WI-FI</text>
+              <rect x="6" y="18" width="96" height="48" rx="4" fill="#374151" />
+              <!-- ROI verde -->
+              <rect x="18" y="22" width="72" height="22" rx="3" fill="rgba(34,197,94,0.16)" stroke="#22c55e" stroke-width="1.6" />
+              <text x="54" y="35" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="6.5" font-weight="700" fill="#86efac">ZONA DE PULO</text>
+              <!-- Silhueta erguendo braços -->
+              <circle cx="54" cy="47" r="5" fill="#e5e7eb" />
+              <path d="M44 40 L54 52 L64 40" stroke="#e5e7eb" stroke-width="2.5" stroke-linecap="round" fill="none" />
+              <rect x="49" y="52" width="10" height="12" rx="3" fill="#e5e7eb" />
+            </g>
+
+            <!-- Dinossauro pulando -->
+            <g class="cover-dino-float">
+              <!-- Ondas de movimento embaixo -->
+              <path d="M72 178 Q88 184 104 178" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.7" />
+              <g transform="translate(64, 118)">
+                <!-- Cauda -->
+                <rect x="0" y="18" width="8" height="7" fill="#3b3f42" />
+                <rect x="6" y="22" width="12" height="9" fill="#3b3f42" />
+                <!-- Corpo -->
+                <rect x="14" y="16" width="28" height="28" fill="#3b3f42" />
+                <!-- Cabeça -->
+                <rect x="26" y="0" width="24" height="19" fill="#3b3f42" />
+                <rect x="44" y="6" width="9" height="13" fill="#3b3f42" />
+                <!-- Olho -->
+                <rect x="33" y="4" width="4.5" height="4.5" fill="#ffffff" />
+                <!-- Braço -->
+                <rect x="40" y="25" width="8" height="4" fill="#3b3f42" />
+                <rect x="46" y="27" width="2.5" height="5" fill="#3b3f42" />
+                <!-- Pernas no ar -->
+                <rect x="18" y="44" width="6" height="9" fill="#3b3f42" />
+                <rect x="31" y="42" width="6" height="7" fill="#3b3f42" />
+              </g>
+            </g>
+
+            <!-- Cactos verdes -->
+            <g transform="translate(185, 134)">
+              <rect x="0" y="0" width="22" height="54" rx="3" fill="#2e7d32" stroke="#1b5e20" stroke-width="2" />
+              <rect x="-8" y="14" width="8" height="16" rx="2" fill="#2e7d32" />
+              <rect x="22" y="19" width="8" height="15" rx="2" fill="#2e7d32" />
+            </g>
+            <g transform="translate(216, 148)">
+              <rect x="0" y="0" width="16" height="40" rx="3" fill="#2e7d32" stroke="#1b5e20" stroke-width="2" />
+            </g>
+            <g transform="translate(344, 144)">
+              <rect x="0" y="0" width="20" height="44" rx="3" fill="#2e7d32" stroke="#1b5e20" stroke-width="2" />
+              <rect x="-6" y="12" width="6" height="12" rx="2" fill="#2e7d32" />
+            </g>
+
+            <!-- Chão -->
+            <line x1="0" y1="188" x2="420" y2="188" stroke="#535353" stroke-width="2.5" />
+            <g fill="#9ca3af">
+              <rect x="24" y="198" width="14" height="2" />
+              <rect x="78" y="206" width="8" height="2" />
+              <rect x="145" y="198" width="18" height="2" />
+              <rect x="235" y="205" width="12" height="2" />
+              <rect x="308" y="197" width="15" height="2" />
+              <rect x="372" y="206" width="10" height="2" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="cover-footer">
+        <div class="team-block">
+          <span class="team-label">Equipe de Desenvolvimento</span>
+          <span class="team-names">Bruno Furlan &nbsp;•&nbsp; Lucas Piva Bellaver &nbsp;•&nbsp; Higor Afonso Kleeman</span>
+        </div>
+        <button class="start-hint" id="btnStart" type="button">
+          Começar apresentação →
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PÁGINA 1: SOBRE O PROJETO
+         ===================================================== -->
+    <section class="slide" data-title="1. O Projeto">
+      <div class="slide-header">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> 01 • Sobre o Projeto</div>
+          <h2 class="slide-title">Tecnologia que coloca todo mundo em movimento</h2>
+          <p class="slide-subtitle">
+            Recriamos o clássico jogo do dinossauro, mas trocando o teclado pelo corpo inteiro para transformar atividade física em brincadeira.
+          </p>
+        </div>
+        <span class="page-tag">Página 1 / 3</span>
+      </div>
+
+      <div class="about-layout">
+        <div class="hero-story">
+          <div>
+            <h3>Por que criamos este projeto?</h3>
+            <p>
+              Muitas vezes associamos telas e videogames a ficar sentado por horas. O <strong>Dino Jump Interativo</strong> inverte essa lógica: para avançar no jogo e desviar dos obstáculos, o jogador precisa se movimentar na frente da câmera.
+            </p>
+          </div>
+
+          <div class="community-box">
+            <div class="c-label">Propósito Social &amp; Comunitário</div>
+            <p>
+              Idealizado para feiras, ações comunitárias e especialmente para os assistidos da <strong>APAE</strong> (Associação de Pais e Amigos dos Excepcionais), oferecendo uma ferramenta lúdica e motivadora de apoio à prática de exercícios.
+            </p>
+          </div>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="pillar-card">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><path d="M12 2v4"/><path d="m8 4 1.5 2"/><path d="m16 4-1.5 2"/></svg>
+            </div>
+            <h3>Exercício sem perceber</h3>
+            <p>
+              Cada rodada estimula coordenação motora, reflexos e movimentação corporal de um jeito leve, engajando crianças, jovens e adultos.
+            </p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="icon-box amber">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><path d="M6.5 8a2 2 0 0 0-1.9 1.46L3 14"/><path d="M17.5 8a2 2 0 0 1 1.9 1.46L21 14"/><path d="M9 12h6v9H9z"/></svg>
+            </div>
+            <h3>Inclusivo de verdade</h3>
+            <p>
+              Não é obrigatório pular: <strong>levantar os braços</strong> também aciona o salto, permitindo que cadeirantes e pessoas com mobilidade reduzida joguem normalmente.
+            </p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="icon-box amber">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <h3>Baixo custo e portátil</h3>
+            <p>
+              Dispensa consoles ou sensores caros. Basta um computador comum ligado a uma TV ou monitor e um celular no mesmo Wi-Fi.
+            </p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <h3>Privacidade garantida</h3>
+            <p>
+              Nenhuma imagem é gravada e nenhum dado pessoal é pedido. O jogo respeita integralmente a LGPD — fechou o programa, tudo se apaga.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PÁGINA 2: TECNOLOGIAS USADAS
+         ===================================================== -->
+    <section class="slide" data-title="2. Tecnologias">
+      <div class="slide-header">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> 02 • Tecnologias Usadas</div>
+          <h2 class="slide-title">Simples por fora, inteligente por dentro</h2>
+          <p class="slide-subtitle">
+            Combinamos ferramentas modernas e acessíveis para que o sistema seja rápido, leve e funcione em qualquer lugar sem equipamentos caros.
+          </p>
+        </div>
+        <span class="page-tag">Página 2 / 3</span>
+      </div>
+
+      <div class="tech-grid">
+        <article class="tech-card">
+          <div class="icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          </div>
+          <div>
+            <span class="tech-badge">O coração do jogo</span>
+            <h3>C# &amp; .NET 8 (Windows Forms)</h3>
+            <p>
+              É a base que dá vida ao dinossauro, aos cactos e ao placar no Windows, rodando de forma leve e fluida sem exigir um computador potente.
+            </p>
+          </div>
+        </article>
+
+        <article class="tech-card">
+          <div class="icon-box amber">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <div>
+            <span class="tech-badge warm">Os "olhos" do sistema</span>
+            <h3>OpenCV (Visão Computacional)</h3>
+            <p>
+              Permite ao computador "enxergar" o vídeo em tempo real e perceber instantaneamente o movimento na área verde, sem controles nas mãos.
+            </p>
+          </div>
+        </article>
+
+        <article class="tech-card">
+          <div class="icon-box amber">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          </div>
+          <div>
+            <span class="tech-badge warm">Câmera sem fio e econômica</span>
+            <h3>Celular no Wi-Fi (DroidCam)</h3>
+            <p>
+              Transforma qualquer celular no mesmo Wi-Fi na câmera do jogo, substituindo sensores caros — e ainda funciona com teclado como opção extra.
+            </p>
+          </div>
+        </article>
+
+        <article class="tech-card">
+          <div class="icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div>
+            <span class="tech-badge">Privacidade de fábrica</span>
+            <h3>Memória Temporária (Sem Gravação)</h3>
+            <p>
+              Sem banco de dados e sem salvar vídeos: as imagens são analisadas só naquele instante e descartadas na hora, protegendo os participantes.
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <div class="tech-banner">
+        <div class="tech-banner-text">
+          <strong>Na prática:</strong> Só um PC Windows e um celular no Wi-Fi já montam a estação em minutos.
+        </div>
+        <div class="tech-pill-row">
+          <span class="tech-pill">Sem sensores caros</span>
+          <span class="tech-pill">Sem cadastro</span>
+          <span class="tech-pill">Ajuste fácil de luz</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PÁGINA 3: COMO FUNCIONA (EXPLICAÇÃO PARA O PÚBLICO)
+         ===================================================== -->
+    <section class="slide" data-title="3. Como Funciona">
+      <div class="slide-header">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> 03 • Como Funciona</div>
+          <h2 class="slide-title">Do seu movimento direto para a tela</h2>
+          <p class="slide-subtitle">
+            Sem controles complicados e sem precisar aprender regras difíceis: em segundos qualquer pessoa já está jogando.
+          </p>
+        </div>
+        <span class="page-tag">Página 3 / 3</span>
+      </div>
+
+      <div class="how-layout">
+        <div class="steps-list">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div>
+              <h3>Fique de frente para a câmera</h3>
+              <p>O jogador se posiciona a cerca de 2 passos da tela. No canto superior aparece sua imagem espelhada com um <strong>quadrado verde</strong> no topo.</p>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div>
+              <h3>Pule ou levante os braços</h3>
+              <p>Quando o cacto estiver chegando perto do dinossauro, basta dar um pulinho — ou erguer os braços em direção ao quadrado verde.</p>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div>
+              <h3>O dinossauro salta na mesma hora</h3>
+              <p>A câmera percebe o movimento na área verde, acende o aviso <strong>“Pulo Detectado!”</strong> e faz o dinossauro pular o obstáculo automaticamente.</p>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-num">4</div>
+            <div>
+              <h3>Desafie seu próprio recorde</h3>
+              <p>A corrida acelera aos poucos e conta quantos pulos você deu. Se encostar no cacto, é só pular de novo para iniciar uma nova rodada!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Demonstração visual interativa para o público entender na hora -->
+        <div class="demo-panel">
+          <div class="demo-top-bar">
+            <div>
+              <div class="demo-title">Veja como o jogo reage ao vivo</div>
+              <div class="demo-caption">Observe a câmera no canto e o dinossauro pulando juntos</div>
+            </div>
+          </div>
+
+          <div class="demo-stage" id="demoStage">
+            <div class="demo-hud">
+              <span id="demoScore">SCORE: 00150</span>
+              <span id="demoJumps" style="font-size: 10.5px; color: #6b7280;">Pulos na Rodada: 0</span>
+            </div>
+
+            <!-- Janelinha da câmera -->
+            <div class="demo-cam">
+              <div class="demo-cam-head">
+                <span>● CELULAR WI-FI</span>
+                <span>AO VIVO</span>
+              </div>
+              <div class="demo-cam-feed">
+                <div class="demo-roi" id="demoRoi">ZONA DE DETECÇÃO</div>
+                <svg class="cam-person" width="54" height="54" viewBox="0 0 54 54" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="27" cy="14" r="6.5" fill="#e5e7eb" />
+                  <rect x="21" y="22" width="12" height="19" rx="5" fill="#e5e7eb" />
+                  <line class="cam-arm-left" x1="21" y1="26" x2="11" y2="35" stroke="#e5e7eb" stroke-width="4" stroke-linecap="round" />
+                  <line class="cam-arm-right" x1="33" y1="26" x2="43" y2="35" stroke="#e5e7eb" stroke-width="4" stroke-linecap="round" />
+                  <line x1="24" y1="40" x2="22" y2="51" stroke="#e5e7eb" stroke-width="4" stroke-linecap="round" />
+                  <line x1="30" y1="40" x2="32" y2="51" stroke="#e5e7eb" stroke-width="4" stroke-linecap="round" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Dinossauro -->
+            <svg class="demo-dino" viewBox="0 0 54 56" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="18" width="7" height="6" fill="#3b3f42" />
+              <rect x="5" y="22" width="11" height="8" fill="#3b3f42" />
+              <rect x="13" y="16" width="26" height="26" fill="#3b3f42" />
+              <rect x="25" y="0" width="22" height="18" fill="#3b3f42" />
+              <rect x="41" y="6" width="8" height="12" fill="#3b3f42" />
+              <rect x="32" y="4" width="4" height="4" fill="#ffffff" />
+              <rect x="37" y="24" width="7" height="4" fill="#3b3f42" />
+              <rect x="42" y="26" width="2.5" height="4" fill="#3b3f42" />
+              <rect x="17" y="42" width="5.5" height="12" fill="#3b3f42" />
+              <rect x="29" y="42" width="5.5" height="10" fill="#3b3f42" />
+            </svg>
+
+            <!-- Cacto em movimento -->
+            <svg class="demo-cactus" width="32" height="48" viewBox="0 0 32 48" xmlns="http://www.w3.org/2000/svg">
+              <rect x="7" y="2" width="18" height="46" rx="3" fill="#2e7d32" stroke="#1b5e20" stroke-width="2" />
+              <rect x="1" y="14" width="6" height="13" rx="2" fill="#2e7d32" />
+              <rect x="25" y="18" width="6" height="13" rx="2" fill="#2e7d32" />
+            </svg>
+
+            <div class="demo-ground"></div>
+          </div>
+
+          <div class="demo-controls">
+            <button class="btn-sim" id="btnSimJump" type="button">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+              Simular Pulo / Braços
+            </button>
+            <div class="demo-note">
+              Tem pausa automática entre pulos para evitar acionamentos acidentais.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Barra de Navegação -->
+  <nav class="nav-bar" aria-label="Navegação da apresentação">
+    <button class="nav-btn" id="btnPrev" type="button" title="Slide anterior (←)" aria-label="Slide anterior">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+
+    <div class="nav-tabs" id="navTabs">
+      <button class="nav-tab active" data-index="0" type="button">Capa</button>
+      <button class="nav-tab" data-index="1" type="button">1.<span class="tab-text"> O Projeto</span></button>
+      <button class="nav-tab" data-index="2" type="button">2.<span class="tab-text"> Tecnologias</span></button>
+      <button class="nav-tab" data-index="3" type="button">3.<span class="tab-text"> Como Funciona</span></button>
+    </div>
+
+    <button class="nav-btn" id="btnNext" type="button" title="Próximo slide (→)" aria-label="Próximo slide">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+
+    <div class="nav-divider"></div>
+
+    <button class="nav-btn" id="btnFullscreen" type="button" title="Tela cheia (F)" aria-label="Alternar tela cheia">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+    </button>
+
+    <button class="nav-btn" id="btnPrint" type="button" title="Imprimir ou Salvar como PDF" aria-label="Imprimir ou Salvar PDF">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    </button>
+  </nav>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const tabs = Array.from(document.querySelectorAll('.nav-tab'));
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnStart = document.getElementById('btnStart');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      const btnPrint = document.getElementById('btnPrint');
+
+      let current = 0;
+
+      function goTo(index) {
+        const nextIndex = Math.max(0, Math.min(slides.length - 1, index));
+        if (nextIndex === current && slides[current].classList.contains('active')) return;
+
+        slides.forEach((slide, i) => {
+          slide.classList.remove('active', 'prev');
+          if (i === nextIndex) {
+            slide.classList.add('active');
+          } else if (i < nextIndex) {
+            slide.classList.add('prev');
+          }
+        });
+
+        tabs.forEach((tab, i) => {
+          tab.classList.toggle('active', i === nextIndex);
+        });
+
+        current = nextIndex;
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === slides.length - 1;
+      }
+
+      btnPrev.addEventListener('click', () => goTo(current - 1));
+      btnNext.addEventListener('click', () => goTo(current + 1));
+      if (btnStart) btnStart.addEventListener('click', () => goTo(1));
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => goTo(Number(tab.dataset.index)));
+      });
+
+      btnFullscreen.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      });
+
+      btnPrint.addEventListener('click', () => window.print());
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === 'Home') {
+          goTo(0);
+        } else if (e.key === 'End') {
+          goTo(slides.length - 1);
+        } else if (e.key === 'f' || e.key === 'F') {
+          btnFullscreen.click();
+        } else if (e.key === ' ' && current === 3) {
+          e.preventDefault();
+          triggerDemoJump();
+        }
+      });
+
+      // Demonstração interativa do Slide 4
+      const demoStage = document.getElementById('demoStage');
+      const demoRoi = document.getElementById('demoRoi');
+      const demoJumps = document.getElementById('demoJumps');
+      const demoScore = document.getElementById('demoScore');
+      const btnSimJump = document.getElementById('btnSimJump');
+
+      let jumpCount = 0;
+      let scoreVal = 150;
+      let isJumping = false;
+
+      function triggerDemoJump() {
+        if (isJumping) return;
+        isJumping = true;
+        jumpCount++;
+        scoreVal += 35;
+
+        demoStage.classList.add('jumping');
+        demoRoi.textContent = 'PULO DETECTADO!';
+        demoJumps.textContent = 'Pulos na Rodada: ' + jumpCount;
+        demoScore.textContent = 'SCORE: ' + String(scoreVal).padStart(5, '0');
+
+        setTimeout(() => {
+          demoStage.classList.remove('jumping');
+          demoRoi.textContent = 'ZONA DE DETECÇÃO';
+          isJumping = false;
+        }, 620);
+      }
+
+      if (btnSimJump) {
+        btnSimJump.addEventListener('click', triggerDemoJump);
+      }
+      if (demoStage) {
+        demoStage.addEventListener('click', triggerDemoJump);
+      }
+
+      // Inicialização dos botões
+      btnPrev.disabled = true;
+    })();
+  </script>
+</body>
+</html>
